@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Purple Music</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0918">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Purple Music">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b3dff'/%3E%3Cpath d='M26 44a7 7 0 1 1-4-6.3V16l22-5v24a7 7 0 1 1-4-6.3V18.8l-14 3.2z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0e0918; --panel:#150e24; --panel2:#1d1431; --hover:#271b42; --line:#2c2046;
+  --text:#f1ebfc; --muted:#a395c3; --dim:#6f6290;
+  --accent:#a855f7; --accent2:#c084fc; --accentd:#7c3aed; --danger:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+svg{display:block}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100vh}
+
+/* sidebar */
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 10px 12px;min-height:0}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#c084fc,#7c3aed);display:grid;place-items:center;box-shadow:0 6px 20px rgba(124,58,237,.45)}
+.brand b{font-size:17px;letter-spacing:.2px;display:block}
+.brand small{color:var(--muted);font-size:11.5px;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;color:var(--muted);text-align:left;font-weight:600}
+.nav:hover{background:var(--hover);color:var(--text)}
+.nav.on{background:var(--panel2);color:var(--text)}
+.nav .cnt{margin-left:auto;font-size:11.5px;color:var(--dim);font-weight:500}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:18px 10px 6px;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.side-head button{width:26px;height:26px;border-radius:7px;color:var(--muted);font-size:18px;line-height:1}
+.side-head button:hover{background:var(--hover);color:var(--text)}
+#plList{flex:1;overflow:auto;min-height:0}
+#plList .nav{font-weight:500}
+#plList .nav span.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty-pl{color:var(--dim);font-size:12.5px;padding:4px 10px}
+.side-foot{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.side-foot button{padding:7px 10px;border-radius:8px;text-align:left;color:var(--muted);font-size:13px}
+.side-foot button:hover{background:var(--hover);color:var(--text)}
+#saveStatus{font-size:11.5px;color:var(--dim);padding:2px 10px 4px}
+#saveStatus.ok::before{content:"●";color:#4ade80;margin-right:6px}
+#saveStatus.bad{color:var(--danger)}
+
+/* main */
+#main{display:flex;flex-direction:column;min-height:0;min-width:0;background:linear-gradient(180deg,#2b1552 0,#160d29 220px,var(--bg) 420px)}
+#head{padding:26px 28px 14px}
+#head .kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);font-weight:700}
+#head h1{margin:2px 0 4px;font-size:30px;line-height:1.15;word-break:break-word}
+#head .sub{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.btn{padding:8px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:13px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accentd)}
+.btn.danger:hover{background:#3a1525;border-color:#5b1f33;color:#fecaca}
+.search{flex:1 1 220px;max-width:340px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0b0714;color:var(--text);font:inherit}
+select{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:#0b0714;color:var(--text);font:inherit;max-width:220px}
+#list{flex:1;overflow:auto;padding:0 18px 20px;min-height:0}
+.lhead,.row{display:grid;grid-template-columns:44px minmax(0,1.7fr) minmax(0,1fr) 54px auto;gap:12px;align-items:center;padding:0 10px}
+.lhead{position:sticky;top:0;background:var(--bg);color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;height:32px;border-bottom:1px solid var(--line);z-index:1}
+.row{height:54px;border-radius:9px;cursor:pointer;user-select:none}
+.row:hover{background:var(--hover)}
+.row.cur .t{color:var(--accent2)}
+.row.past{opacity:.5}
+.row.missing{opacity:.45}
+.row.dragging{opacity:.3}
+.row.over{box-shadow:inset 0 2px 0 var(--accent2)}
+.num{position:relative;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums}
+.rowplay{position:absolute;inset:-6px 2px;display:none;place-items:center;color:var(--text);border-radius:50%}
+.row:hover .num span{visibility:hidden}.row:hover .rowplay{display:grid}
+.row.cur .num span{visibility:hidden}.row.cur .rowplay{display:grid;color:var(--accent2)}
+.ti{min-width:0}
+.t,.ar,.fo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t{font-weight:600}
+.ar,.fo{color:var(--muted);font-size:13px}
+.ar em{color:var(--danger);font-style:normal}
+.du{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.ac{display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.row:hover .ac,.row:focus-within .ac{opacity:1}
+.ac button{padding:5px 9px;border-radius:7px;font-size:12px;color:var(--muted);background:var(--panel2);white-space:nowrap}
+.ac button:hover{color:#fff;background:var(--accentd)}
+.ac button.x:hover{background:#7f1d1d}
+.sec{padding:16px 10px 6px;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.emptybox{margin:40px auto;max-width:440px;text-align:center;color:var(--muted)}
+.emptybox h3{color:var(--text);margin:0 0 6px;font-size:18px}
+
+/* player */
+#player{grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,1fr) minmax(340px,2fr) minmax(180px,1fr);gap:18px;align-items:center;padding:12px 18px;background:#0a0612;border-top:1px solid var(--line)}
+.np{display:flex;gap:12px;align-items:center;min-width:0}
+.art{flex:none;width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#c084fc,#6d28d9);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.np-text{min-width:0}
+#npTitle{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#npArtist{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.center{display:flex;flex-direction:column;gap:6px;align-items:center}
+.controls{display:flex;gap:6px;align-items:center}
+.cbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);position:relative}
+.cbtn:hover{color:var(--text);background:var(--hover)}
+.cbtn.on{color:var(--accent2)}
+.cbtn.txt{font-size:12px;font-weight:700;width:40px}
+.cbtn .badge{position:absolute;right:5px;top:5px;font-size:9px;font-weight:800;background:var(--accent);color:#fff;border-radius:6px;padding:0 3px;line-height:12px}
+.play{width:46px;height:46px;border-radius:50%;background:#fff;color:#1a0f2e;display:grid;place-items:center;margin:0 6px;transition:transform .1s}
+.play:hover{transform:scale(1.06)}
+.seekrow{display:flex;gap:10px;align-items:center;width:100%;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seekrow span{width:44px;text-align:center}
+.seekwrap{position:relative;flex:1;height:16px;display:flex;align-items:center}
+#abMark{position:absolute;top:2px;height:12px;background:rgba(192,132,252,.25);border-left:2px solid var(--accent2);border-right:2px solid var(--accent2);border-radius:3px;pointer-events:none;display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;margin:0;background:linear-gradient(to right,var(--accent2) var(--p,0%),#3a2c58 var(--p,0%));cursor:pointer;position:relative}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(168,85,247,.3)}
+.right{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.ab{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ab button{padding:5px 9px;font-size:12px;font-weight:700;color:var(--muted)}
+.ab button:hover{background:var(--hover);color:var(--text)}
+.ab button.on{color:#fff;background:var(--accentd)}
+#speed{padding:4px 6px;font-size:12px}
+#vol{width:100px}
+
+/* modal + toast */
+#modalBack{position:fixed;inset:0;background:rgba(5,2,12,.65);display:grid;place-items:center;z-index:50}
+#modalBack[hidden]{display:none}
+#modal{width:min(420px,92vw);max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#modal h3{margin:0 0 12px;font-size:18px}
+#modal p{color:var(--muted);margin:0 0 14px}
+#modal input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0714;color:var(--text);font:inherit}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.picklist{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}
+.pick{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#140d23;text-align:left}
+.pick:hover{background:var(--accentd)}
+.pick small{color:var(--muted)}
+.newrow{display:flex;gap:8px;margin-top:12px}
+.newrow input{flex:1}
+#toasts{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none}
+.toast{background:#f1ebfc;color:#1a0f2e;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.4);animation:tin .18s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+#offline{position:fixed;inset:0;background:rgba(10,6,18,.92);display:grid;place-items:center;z-index:70;text-align:center;padding:20px}
+#offline[hidden]{display:none}
+#offline h2{margin:0 0 8px}
+#offline p{color:var(--muted);max-width:420px}
+.muted{color:var(--muted)}
+
+@media (max-width:900px){
+  .lhead,.row{grid-template-columns:40px minmax(0,1fr) 50px auto}
+  .fo{display:none}
+  #player{grid-template-columns:1fr;gap:8px}
+  .right{justify-content:center}
+}
+@media (max-width:640px){
+  #app{grid-template-columns:1fr}
+  #side{display:none}
+}
+
+/* touch screens (iPad): no hover, so always show the song buttons */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{height:100dvh}
+#player{padding-bottom:max(12px, env(safe-area-inset-bottom))}
+@media (hover:none){
+  .ac{opacity:1}
+  .row:hover{background:none}
+  .row:hover .num span{visibility:visible}
+  .row:hover .rowplay{display:none}
+  .row.cur .num span{visibility:hidden}
+  .row.cur .rowplay{display:grid}
+  .row{height:58px}
+  .ac button{padding:8px 10px}
+}
+/* iPad / folder mode */
+#saveBtn,#openBtn{display:none}
+.folder-mode #saveBtn,.folder-mode #openBtn{display:block}
+.folder-mode #quitBtn,.folder-mode #rescanBtn{display:none}
+#saveBtn{color:#fff!important;background:var(--accentd)!important;font-weight:700}
+#saveFab{position:fixed;top:max(14px, env(safe-area-inset-top));right:18px;z-index:40;box-shadow:0 8px 24px rgba(124,58,237,.5)}
+#saveFab[hidden]{display:none}
+.visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+#welcome{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px;text-align:center;
+  background:radial-gradient(circle at 50% 30%,#3b1a6e 0,#160d29 55%,var(--bg) 100%)}
+#welcome[hidden]{display:none}
+#welcome .logo{width:84px;height:84px;border-radius:24px;margin:0 auto 18px}
+#welcome h1{margin:0 0 10px;font-size:34px}
+#welcome p{color:var(--muted);max-width:440px;margin:0 auto 22px;font-size:15.5px}
+#welcome .btn{font-size:17px;padding:14px 28px}
+#welcome .small{font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#fff" d="M9 17.5a3 3 0 1 1-2-2.83V5.5l11-2.5v12a3 3 0 1 1-2-2.83V7.4L9 9z"/></svg></div>
+      <div><b>Purple Music</b><small id="driveInfo">USB stick</small></div>
+    </div>
+    <button class="nav" data-view="library">Library <span class="cnt" id="libCount"></span></button>
+    <button class="nav" data-view="queue">Queue <span class="cnt" id="queueCount"></span></button>
+    <div class="side-head">Playlists <button id="newPl" title="New playlist">+</button></div>
+    <div id="plList"></div>
+    <div class="side-foot">
+      <div id="saveStatus">Loading…</div>
+      <button id="saveBtn">⤓&nbsp; Save to USB</button>
+      <button id="openBtn" data-open>↻&nbsp; Re-open USB stick</button>
+      <button id="rescanBtn">↻&nbsp; Rescan USB for music</button>
+      <button id="helpBtn">?&nbsp; Shortcuts</button>
+      <button id="quitBtn">⏻&nbsp; Quit Purple Music</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="head"></header>
+    <div id="list"></div>
+  </main>
+
+  <footer id="player">
+    <div class="np">
+      <div class="art" id="npArt">♪</div>
+      <div class="np-text"><div id="npTitle">Nothing playing</div><div id="npArtist">Pick a song to start</div></div>
+    </div>
+    <div class="center">
+      <div class="controls">
+        <button class="cbtn" id="shuffleBtn" title="Shuffle the upcoming songs in the queue"></button>
+        <button class="cbtn" id="prevBtn" title="Previous (P)"></button>
+        <button class="cbtn txt" id="back10" title="Back 10 seconds (←)">−10</button>
+        <button class="play" id="playBtn" title="Play / pause (Space)"></button>
+        <button class="cbtn txt" id="fwd10" title="Forward 10 seconds (→)">+10</button>
+        <button class="cbtn" id="nextBtn" title="Skip (N)"></button>
+        <button class="cbtn" id="repeatBtn" title="Repeat"></button>
+      </div>
+      <div class="seekrow">
+        <span id="curTime">0:00</span>
+        <div class="seekwrap"><div id="abMark"></div><input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Song position"></div>
+        <span id="durTime">0:00</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="ab" title="Loop a part of the song: press A at the start, B at the end">
+        <button id="abA">A</button><button id="abB">B</button><button id="abClear" title="Stop looping">✕</button>
+      </div>
+      <select id="speed" title="Playback speed">
+        <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button class="cbtn" id="muteBtn" title="Mute (M)"></button>
+      <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Volume">
+    </div>
+  </footer>
+</div>
+
+<div id="modalBack" hidden><div id="modal" role="dialog"></div></div>
+<button id="saveFab" class="btn primary" hidden>Save to USB</button>
+<input type="file" id="pickInput" class="visually-hidden" webkitdirectory multiple tabindex="-1" aria-hidden="true">
+<div id="welcome" hidden>
+  <div>
+    <div class="logo"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#fff" d="M9 17.5a3 3 0 1 1-2-2.83V5.5l11-2.5v12a3 3 0 1 1-2-2.83V7.4L9 9z"/></svg></div>
+    <h1>Purple Music</h1>
+    <p>Plug in your USB stick and tap the button. In the pop-up, tap your <b>USB stick</b> so you can see what's on it, then tap <b>Open</b>.</p>
+    <button class="btn primary" data-open>Open USB stick</button>
+    <p class="small">Works without Wi-Fi. Your music stays on the stick – nothing is uploaded.</p>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="offline" hidden>
+  <div>
+    <h2>Purple Music isn't running</h2>
+    <p>Double-click <b>Purple Music.bat</b> on the USB stick to start it again. Your playlists and queue are safe on the stick.</p>
+    <button class="btn primary" onclick="location.reload()">Try again</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ------------------------------------------------------------ helpers -- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = id => btoa(unescape(encodeURIComponent(id))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const fmt = s => {
+  if (!isFinite(s) || s < 0) s = 0;
+  s = Math.floor(s);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = String(s%60).padStart(2,'0');
+  return h ? `${h}:${String(m).padStart(2,'0')}:${sec}` : `${m}:${sec}`;
+};
+const shuffleArr = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const plural = (n, w) => `${n} ${w}${n===1?'':'s'}`;
+
+const ICON = {
+  play:'M8 5v14l11-7z',
+  pause:'M6 5h4v14H6zM14 5h4v14h-4z',
+  prev:'M6 6h2v12H6zm3.5 6 8.5 6V6z',
+  next:'M16 6h2v12h-2zM6 18l8.5-6L6 6z',
+  shuffle:'M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',
+  repeat:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',
+  vol:'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
+  mute:'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z'
+};
+const svg = (n, s=20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="currentColor" d="${ICON[n]}"/></svg>`;
+
+/* -------------------------------------------------------------- state -- */
+// Everything in S is saved to PurpleMusic\data\purple-music.json on the USB stick.
+const DEFAULT = () => ({ version:1, playlists:[], queue:[], current:-1, position:0, volume:0.8, muted:false,
+                         repeat:'off', speed:1, ab:null, durations:{} });
+let S = DEFAULT();
+let library = [], byId = new Map(), folders = [];
+let view = { type:'library' };
+let filter = { q:'', folder:'' };
+let listIds = [];               // ids shown in the current view, in order
+let pendingSeek = 0, seekingUI = false, dragFrom = null, quitting = false, errorStreak = 0, lastPosSave = 0;
+const metaCache = new Map();
+const audio = new Audio();
+audio.preload = 'auto';
+
+// SERVER mode = started from "Purple Music.bat" on Windows (saves to the USB automatically).
+// Folder mode = iPad / any browser: you open the USB stick with the file picker and tap "Save to USB".
+const SERVER = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const AUDIO_EXT = ['mp3','m4a','aac','wav','flac','ogg','oga','opus','webm','weba'];
+let files = new Map(), objUrl = null, dirty = false, folderLoaded = false;
+
+const curId = () => (S.current >= 0 && S.current < S.queue.length) ? S.queue[S.current] : null;
+
+function meta(id){
+  if (metaCache.has(id)) return metaCache.get(id);
+  const t = byId.get(id);
+  const base = t ? t.name : id.split('/').pop().replace(/\.[^.]+$/,'');
+  const folder = t ? t.folder : (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '');
+  let title = base, artist = '';
+  const m = base.match(/^\s*(?:\d{1,3}[\s.\-_]+)?(.+?)\s+-\s+(.+)$/);
+  if (m) { artist = m[1].trim(); title = m[2].trim(); }
+  else { title = base.replace(/^\s*\d{1,3}[\s.\-_]+/, '').trim() || base; artist = folder ? folder.split('/').pop() : ''; }
+  const r = { id, title, artist, folder, missing: !t };
+  metaCache.set(id, r);
+  return r;
+}
+
+/* ---------------------------------------------------------------- api -- */
+async function api(url, opts){
+  const r = await fetch(url, Object.assign({ cache:'no-store' }, opts));
+  if (!r.ok) { let msg = 'Error ' + r.status; try { msg = (await r.json()).error || msg; } catch {} throw new Error(msg); }
+  return r.json();
+}
+
+let saveTimer = null;
+// reason 'pos' = only the playing position / current song changed.
+function save(reason){
+  if (!SERVER) { if (reason !== 'pos' && folderLoaded) markDirty(); return; }
+  clearTimeout(saveTimer); setStatus('Saving to USB…'); saveTimer = setTimeout(flush, 600);
+}
+function markDirty(){ dirty = true; setStatus('Changes not saved yet', 'bad'); $('#saveFab').hidden = false; }
+async function flush(){
+  clearTimeout(saveTimer);
+  if (quitting || !SERVER) return;
+  S.position = curId() ? (audio.currentTime || 0) : 0;
+  S.savedAt = Date.now();
+  try {
+    await api('/api/state', { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(S) });
+    setStatus('Saved to USB', 'ok'); $('#offline').hidden = true;
+  } catch (e) {
+    if (e instanceof TypeError) showOffline();
+    else { setStatus('Not saved!', 'bad'); toast(e.message); }
+  }
+}
+function setStatus(text, cls=''){ const el = $('#saveStatus'); el.textContent = text; el.className = cls; }
+function showOffline(){ if (!quitting) $('#offline').hidden = false; }
+function ping(){ fetch('/api/ping', { method:'POST' }).then(r => { if (r.ok) $('#offline').hidden = true; }).catch(showOffline); }
+
+window.addEventListener('pagehide', () => {
+  if (quitting || !SERVER) return;
+  S.position = curId() ? (audio.currentTime || 0) : 0;
+  S.savedAt = Date.now();
+  navigator.sendBeacon('/api/state', new Blob([JSON.stringify(S)], { type:'text/plain' }));
+});
+window.addEventListener('beforeunload', e => { if (!SERVER && dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ------------------------------------------- iPad / folder-mode saving -- */
+function saveFlow(){
+  if (!folderLoaded) { toast('Open your USB stick first'); return; }
+  modal(`<h3>Save to your USB stick</h3>
+    <p>In the next pop-up:<br>1. Tap <b>Save to Files</b><br>2. Choose your <b>USB stick</b>, then the <b>PurpleMusic</b> folder, then <b>data</b><br>3. Tap <b>Save</b> – and <b>Replace</b> if it asks</p>
+    <p>No PurpleMusic folder on the stick? Save it straight onto the USB stick instead (not inside another folder).</p>
+    <div class="mbtns"><button class="btn" data-m="no">Cancel</button><button class="btn primary" data-m="ok">Continue</button></div>`, m => {
+    m.querySelector('[data-m=no]').onclick = closeModal;
+    m.querySelector('[data-m=ok]').onclick = () => { closeModal(); exportState(); };
+  });
+}
+async function exportState(){
+  S.position = curId() ? (audio.currentTime || 0) : 0;
+  S.savedAt = Date.now();
+  const file = new File([JSON.stringify(S)], 'purple-music.json', { type:'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files:[file] })) {
+      await navigator.share({ files:[file] });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = 'purple-music.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }
+    dirty = false; $('#saveFab').hidden = true;
+    setStatus('Saved', 'ok'); toast('Saved – as long as you picked the USB stick, it\'s on there');
+  } catch (e) {
+    if (e && e.name === 'AbortError') toast('Not saved – the save was cancelled');
+    else toast('Save failed: ' + (e && e.message || e));
+  }
+}
+function pickFolder(){ $('#pickInput').click(); }
+
+async function loadFromFiles(list){
+  const arr = Array.from(list || []);
+  if (!arr.length) return;
+  setStatus('Reading your USB stick…');
+  const newFiles = new Map(), lib = [], states = [];
+  let rootName = '';
+  for (const f of arr) {
+    const parts = (f.webkitRelativePath || f.name).split('/').filter(Boolean);
+    if (parts.length > 1) rootName = rootName || parts.shift(); // drop the name of the folder you picked
+    const name = parts[parts.length - 1] || f.name;
+    if (name.startsWith('._')) continue;
+    if (/^(System Volume Information|\$RECYCLE\.BIN|\.Trashes|\.Spotlight-V100|\.fseventsd)$/i.test(parts[0])) continue;
+    if (/^purple-music.*\.json$/i.test(name)) { states.push(f); continue; }
+    const ext = ((name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
+    if (!AUDIO_EXT.includes(ext)) continue;
+    const rel = parts.join('/');
+    newFiles.set(rel, f);
+    lib.push({ id: rel, name: name.replace(/\.[^.]+$/, ''), folder: parts.slice(0, -1).join('/'), ext, size: f.size });
+  }
+  if (!lib.length && !states.length) {
+    setStatus(folderLoaded ? 'Saved' : 'Open your USB stick to start', folderLoaded ? 'ok' : '');
+    modal(`<h3>No music found there</h3><p>Tap your <b>USB stick</b> in the pop-up so you're looking at everything on it (not a folder inside it), then tap <b>Open</b>.</p>
+      <div class="mbtns"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+    return;
+  }
+  lib.sort((a, b) => a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name));
+  const first = !folderLoaded;
+  let saved = null;
+  if (first) {
+    let bestT = -1;
+    for (const f of states) {
+      try {
+        const o = JSON.parse(await f.text());
+        const t = +o.savedAt || f.lastModified || 0;
+        if (o && typeof o === 'object' && !Array.isArray(o) && t > bestT) { saved = o; bestT = t; }
+      } catch {}
+    }
+    applyState(saved || {});
+  }
+  files = newFiles; setLibrary(lib); folderLoaded = true;
+  $('#welcome').hidden = true;
+  $('#driveInfo').textContent = rootName || 'USB stick';
+  if (first) {
+    startPlayback();
+    dirty = false; $('#saveFab').hidden = true;
+    setStatus(saved ? 'Loaded your saved music' : 'Nothing saved yet', 'ok');
+    toast(`Found ${plural(lib.length, 'song')}` + (saved ? ` and ${plural(S.playlists.length, 'playlist')}` : ''));
+  } else {
+    setStatus(dirty ? 'Changes not saved yet' : 'Saved', dirty ? 'bad' : 'ok');
+    toast(`Found ${plural(lib.length, 'song')}`);
+    renderAll(); updatePlayer();
+  }
+}
+
+/* ------------------------------------------------------------ library -- */
+function setLibrary(lib){
+  library = Array.isArray(lib) ? lib : [];
+  byId = new Map(library.map(t => [t.id, t]));
+  metaCache.clear();
+  folders = [...new Set(library.map(t => t.folder))].sort((a,b) => a.localeCompare(b));
+  if (filter.folder && filter.folder !== '::root' && !folders.includes(filter.folder)) filter.folder = '';
+}
+function libraryIds(){
+  const words = filter.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return library.filter(t => {
+    if (filter.folder === '::root' && t.folder !== '') return false;
+    if (filter.folder && filter.folder !== '::root' && t.folder !== filter.folder && !t.folder.startsWith(filter.folder + '/')) return false;
+    if (!words.length) return true;
+    const hay = (t.name + ' ' + t.folder).toLowerCase();
+    return words.every(w => hay.includes(w));
+  }).map(t => t.id);
+}
+async function rescan(){
+  if (!SERVER) { pickFolder(); return; }
+  const b = $('#rescanBtn'); b.disabled = true; b.textContent = '…  Scanning the USB';
+  try { const lib = await api('/api/library?rescan=1'); setLibrary(lib); toast(`Found ${plural(lib.length,'song')}`); renderAll(); }
+  catch (e) { toast('Rescan failed: ' + e.message); }
+  finally { b.disabled = false; b.innerHTML = '↻&nbsp; Rescan USB for music'; }
+}
+
+/* ----------------------------------------------------------- playback -- */
+function loadTrack(i, autoplay=true, startAt=0, keepAB=false){
+  if (i < 0 || i >= S.queue.length) { stopPlayback(); return; }
+  S.current = i;
+  const id = S.queue[i];
+  if (!keepAB || !S.ab || S.ab.id !== id) S.ab = null;
+  pendingSeek = startAt > 0 ? startAt : 0;
+  if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+  if (SERVER) audio.src = '/api/audio?t=' + enc(id);
+  else if (files.has(id)) { objUrl = URL.createObjectURL(files.get(id)); audio.src = objUrl; }
+  else { audio.pause(); audio.removeAttribute('src'); audio.load(); updatePlayer(); renderList(); renderSide(); save('pos'); if (autoplay) setTimeout(onAudioError, 0); return; }
+  audio.defaultPlaybackRate = S.speed; audio.playbackRate = S.speed;
+  if (autoplay) audio.play().catch(err => { if (err.name !== 'AbortError') console.warn(err); });
+  updatePlayer(); renderList(); renderSide(); save('pos');
+}
+function stopPlayback(){
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+  S.current = -1; S.ab = null;
+  updatePlayer(); renderList(); renderSide(); save();
+}
+function togglePlay(){
+  if (!curId()) {
+    if (S.queue.length) loadTrack(0, true);
+    else if (library.length) playList(library.map(t => t.id), 0);
+    return;
+  }
+  if (audio.paused) audio.play().catch(()=>{}); else audio.pause();
+}
+function next(auto=false){
+  if (!S.queue.length) return;
+  let i = S.current + 1;
+  if (i >= S.queue.length) {
+    if (S.repeat === 'all') i = 0;
+    else {
+      if (auto) { audio.currentTime = 0; audio.pause(); updatePlayer(); save('pos'); toast('End of the queue'); }
+      else toast('That was the last song in the queue');
+      return;
+    }
+  }
+  loadTrack(i, auto || !audio.paused);
+}
+function prev(){
+  if (audio.currentTime > 3 || S.current <= 0) { audio.currentTime = 0; return; }
+  loadTrack(S.current - 1, !audio.paused);
+}
+function seekBy(sec){
+  if (!curId() || !isFinite(audio.duration)) return;
+  audio.currentTime = Math.max(0, Math.min(audio.duration - 0.25, audio.currentTime + sec));
+}
+
+audio.addEventListener('loadedmetadata', () => {
+  errorStreak = 0;
+  if (pendingSeek && pendingSeek < audio.duration) audio.currentTime = pendingSeek;
+  pendingSeek = 0;
+  audio.playbackRate = S.speed;
+  const id = curId();
+  if (id && isFinite(audio.duration) && S.durations[id] !== Math.round(audio.duration)) {
+    S.durations[id] = Math.round(audio.duration);
+    document.querySelectorAll('.row').forEach(r => { if (r.dataset.id === id) r.querySelector('.du').textContent = fmt(audio.duration); });
+  }
+  updateSeek();
+});
+audio.addEventListener('timeupdate', () => {
+  if (S.ab && S.ab.b != null && S.ab.id === curId() && audio.currentTime >= S.ab.b) audio.currentTime = S.ab.a;
+  if (!seekingUI) updateSeek();
+  const now = Date.now();
+  if (!audio.paused && now - lastPosSave > 10000) { lastPosSave = now; save('pos'); }
+});
+audio.addEventListener('play', updatePlayBtn);
+audio.addEventListener('pause', () => { updatePlayBtn(); if (curId()) save('pos'); });
+audio.addEventListener('ended', () => {
+  if (S.repeat === 'one') { audio.currentTime = S.ab ? S.ab.a : 0; audio.play().catch(()=>{}); }
+  else next(true);
+});
+audio.addEventListener('error', () => { if (audio.getAttribute('src')) onAudioError(); });
+function onAudioError(){
+  const id = curId(); if (!id) return;
+  const m = meta(id);
+  toast(m.missing ? `"${m.title}" isn't on the USB any more – skipping` : `Can't play "${m.title}" – skipping`);
+  errorStreak++;
+  const more = S.current < S.queue.length - 1 || S.repeat === 'all';
+  if (more && errorStreak < S.queue.length) setTimeout(() => next(true), 700);
+  else { errorStreak = 0; audio.pause(); updatePlayer(); }
+}
+
+/* -------------------------------------------------------------- queue -- */
+function afterQueueChange(){ save(); renderList(); renderSide(); updatePlayer(); }
+function playList(ids, start=0){ if (!ids.length) return; S.queue = ids.slice(); loadTrack(start, true); save(); }
+function playShuffled(ids){ if (!ids.length) return; playList(shuffleArr(ids.slice()), 0); toast('Shuffling ' + plural(ids.length,'song')); }
+function addToQueue(ids){
+  if (!ids.length) return;
+  const wasEmpty = !curId();
+  S.queue.push(...ids);
+  toast(ids.length === 1 ? `Added "${meta(ids[0]).title}" to the queue` : `Added ${ids.length} songs to the queue`);
+  if (wasEmpty) { loadTrack(S.queue.length - ids.length, false); save(); } else afterQueueChange();
+}
+function playNext(ids){
+  if (!ids.length) return;
+  if (!curId()) { addToQueue(ids); return; }
+  S.queue.splice(S.current + 1, 0, ...ids);
+  toast(ids.length === 1 ? `"${meta(ids[0]).title}" will play next` : `${ids.length} songs will play next`);
+  afterQueueChange();
+}
+function removeFromQueue(i){
+  const playing = !audio.paused;
+  S.queue.splice(i, 1);
+  if (i < S.current) S.current--;
+  else if (i === S.current) { if (S.current < S.queue.length) { loadTrack(S.current, playing); save(); } else stopPlayback(); return; }
+  afterQueueChange();
+}
+function moveQueue(from, to){
+  if (to < 0 || to >= S.queue.length || from === to) return;
+  const [x] = S.queue.splice(from, 1); S.queue.splice(to, 0, x);
+  let c = S.current;
+  if (from === c) c = to;
+  else if (from < c && to >= c) c--;
+  else if (from > c && to <= c) c++;
+  S.current = c;
+  afterQueueChange();
+}
+function shuffleUpcoming(){
+  const start = S.current + 1, up = S.queue.slice(start);
+  if (up.length < 2) { toast('Add more songs to the queue to shuffle'); return; }
+  S.queue.splice(start, up.length, ...shuffleArr(up));
+  toast('Shuffled the upcoming songs'); afterQueueChange();
+}
+function clearUpcoming(){ S.queue.splice(S.current + 1); toast('Cleared upcoming songs'); afterQueueChange(); }
+async function clearQueue(){
+  if (!S.queue.length) return;
+  if (!await askConfirm('Clear the whole queue?', 'This stops the music and empties the queue. Your playlists are not affected.', 'Clear queue')) return;
+  S.queue = []; stopPlayback();
+}
+
+/* ---------------------------------------------------------- playlists -- */
+const getPl = id => S.playlists.find(p => p.id === id);
+function createPlaylist(name){
+  const p = { id: 'pl' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), name: name.trim() || 'New playlist', tracks: [], created: Date.now() };
+  S.playlists.push(p); save(); renderSide();
+  return p;
+}
+function addToPlaylist(pid, ids){
+  const p = getPl(pid); if (!p) return;
+  const have = new Set(p.tracks); let added = 0;
+  for (const id of ids) if (!have.has(id)) { p.tracks.push(id); have.add(id); added++; }
+  const dup = ids.length - added;
+  toast(added ? `Added ${added === 1 ? 'song' : added + ' songs'} to "${p.name}"${dup ? ` (${dup} already there)` : ''}` : `Already in "${p.name}"`);
+  save(); renderSide(); if (view.type === 'playlist' && view.id === pid) renderAll();
+}
+function movePl(p, from, to){
+  if (to < 0 || to >= p.tracks.length || from === to) return;
+  const [x] = p.tracks.splice(from, 1); p.tracks.splice(to, 0, x);
+  save(); renderList();
+}
+function removeFromPl(p, i){ p.tracks.splice(i, 1); save(); renderAll(); }
+async function newPlaylistFlow(ids){
+  const name = await askText('New playlist', '', 'Create', 'Playlist name');
+  if (!name) return;
+  const p = createPlaylist(name);
+  if (ids && ids.length) addToPlaylist(p.id, ids); else toast(`Created "${p.name}" – add songs with "+ Playlist"`);
+  go({ type:'playlist', id:p.id });
+}
+async function renamePl(p){
+  const name = await askText('Rename playlist', p.name, 'Rename');
+  if (!name) return;
+  p.name = name; save(); renderAll();
+}
+async function deletePl(p){
+  if (!await askConfirm(`Delete "${p.name}"?`, 'The playlist is removed from the USB stick. Your music files are not deleted.', 'Delete playlist')) return;
+  S.playlists = S.playlists.filter(x => x !== p); save(); toast(`Deleted "${p.name}"`); go({ type:'library' });
+}
+function saveQueueAsPlaylist(){
+  if (!S.queue.length) { toast('The queue is empty'); return; }
+  askText('Save queue as playlist', 'My queue', 'Save').then(name => {
+    if (!name) return;
+    const p = createPlaylist(name); p.tracks = S.queue.slice(); save(); renderSide();
+    toast(`Saved ${plural(p.tracks.length,'song')} to "${p.name}"`);
+  });
+}
+
+/* ------------------------------------------------------------- modals -- */
+let modalClose = null;
+function modal(html, mount){
+  $('#modal').innerHTML = html; $('#modalBack').hidden = false;
+  mount && mount($('#modal'));
+}
+function closeModal(){
+  $('#modalBack').hidden = true; $('#modal').innerHTML = '';
+  const f = modalClose; modalClose = null; f && f();
+}
+$('#modalBack').addEventListener('mousedown', e => { if (e.target.id === 'modalBack') closeModal(); });
+
+function askText(title, value, okLabel, placeholder=''){
+  return new Promise(res => {
+    modalClose = () => res(null);
+    modal(`<h3>${esc(title)}</h3><input id="mIn" maxlength="80" placeholder="${esc(placeholder)}" value="${esc(value)}">
+      <div class="mbtns"><button class="btn" data-m="no">Cancel</button><button class="btn primary" data-m="ok">${esc(okLabel)}</button></div>`, m => {
+      const inp = m.querySelector('#mIn'); inp.focus(); inp.select();
+      const ok = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } modalClose = null; closeModal(); res(v); };
+      m.querySelector('[data-m=ok]').onclick = ok;
+      m.querySelector('[data-m=no]').onclick = closeModal;
+      inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    });
+  });
+}
+function askConfirm(title, text, okLabel){
+  return new Promise(res => {
+    modalClose = () => res(false);
+    modal(`<h3>${esc(title)}</h3><p>${esc(text)}</p>
+      <div class="mbtns"><button class="btn" data-m="no">Cancel</button><button class="btn primary" data-m="ok">${esc(okLabel)}</button></div>`, m => {
+      m.querySelector('[data-m=ok]').onclick = () => { modalClose = null; closeModal(); res(true); };
+      m.querySelector('[data-m=no]').onclick = closeModal;
+      m.querySelector('[data-m=ok]').focus();
+    });
+  });
+}
+function pickPlaylist(ids){
+  if (!ids.length) return;
+  const list = S.playlists.map(p => `<button class="pick" data-pid="${esc(p.id)}"><span>${esc(p.name)}</span><small>${plural(p.tracks.length,'song')}</small></button>`).join('');
+  modal(`<h3>Add ${ids.length === 1 ? `"${esc(meta(ids[0]).title)}"` : ids.length + ' songs'} to…</h3>
+    <div class="picklist">${list || '<p class="muted">You don\'t have any playlists yet – make one below.</p>'}</div>
+    <div class="newrow"><input id="mNew" maxlength="80" placeholder="New playlist name"><button class="btn primary" id="mCreate">Create</button></div>
+    <div class="mbtns"><button class="btn" data-m="no">Cancel</button></div>`, m => {
+    m.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { closeModal(); addToPlaylist(b.dataset.pid, ids); });
+    const create = () => { const n = m.querySelector('#mNew').value.trim(); if (!n) { m.querySelector('#mNew').focus(); return; } closeModal(); addToPlaylist(createPlaylist(n).id, ids); };
+    m.querySelector('#mCreate').onclick = create;
+    m.querySelector('#mNew').onkeydown = e => { if (e.key === 'Enter') create(); };
+    m.querySelector('[data-m=no]').onclick = closeModal;
+    if (!S.playlists.length) m.querySelector('#mNew').focus();
+  });
+}
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  const box = $('#toasts'); box.appendChild(t);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ------------------------------------------------------------- render -- */
+function go(v){ view = v; renderAll(); $('#list').scrollTop = 0; }
+function renderAll(){ renderSide(); renderHead(); renderList(); }
+
+function renderSide(){
+  document.querySelectorAll('#side > .nav').forEach(b => b.classList.toggle('on', b.dataset.view === view.type));
+  $('#libCount').textContent = library.length || '';
+  const up = curId() ? S.queue.length - S.current - 1 : S.queue.length;
+  $('#queueCount').textContent = S.queue.length ? (up > 0 ? up + ' up next' : '') : '';
+  $('#plList').innerHTML = S.playlists.length
+    ? S.playlists.map(p => `<button class="nav${view.type==='playlist'&&view.id===p.id?' on':''}" data-pl="${esc(p.id)}"><span class="name">${esc(p.name)}</span><span class="cnt">${p.tracks.length}</span></button>`).join('')
+    : '<div class="empty-pl">No playlists yet. Press + to make one.</div>';
+}
+
+function totalTime(ids){
+  let t = 0, known = 0;
+  for (const id of ids) if (S.durations[id]) { t += S.durations[id]; known++; }
+  if (!known) return '';
+  const mins = Math.round(t / 60);
+  return ' · ' + (known < ids.length ? 'at least ' : '') + (mins >= 60 ? `${Math.floor(mins/60)} hr ${mins%60} min` : `${mins} min`);
+}
+
+function renderHead(){
+  const h = $('#head');
+  if (view.type === 'library') {
+    const opts = ['<option value="">All folders</option>']
+      .concat(folders.map(f => f === '' ? '<option value="::root">(Loose files on the USB)</option>' : `<option value="${esc(f)}">${esc(f)}</option>`));
+    h.innerHTML = `<div class="kicker">Your USB stick</div><h1>Library</h1><div class="sub" id="headSub"></div>
+      <div class="tools">
+        <input class="search" id="search" type="search" placeholder="Search songs and folders…" value="${esc(filter.q)}">
+        ${folders.length > 1 ? `<select id="folderSel" title="Show one folder">${opts.join('')}</select>` : ''}
+        <button class="btn primary" data-h="playall">▶ Play all</button>
+        <button class="btn" data-h="shuffle">Shuffle</button>
+        <button class="btn" data-h="queueall">+ Queue all</button>
+        <button class="btn" data-h="plall">+ Playlist</button>
+      </div>`;
+    const sel = $('#folderSel'); if (sel) sel.value = filter.folder;
+    let t; $('#search').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { filter.q = e.target.value; renderList(); }, 120); });
+    if (sel) sel.onchange = () => { filter.folder = sel.value; renderList(); };
+  } else if (view.type === 'queue') {
+    h.innerHTML = `<div class="kicker">Playing order</div><h1>Queue</h1><div class="sub" id="headSub"></div>
+      <div class="tools">
+        <button class="btn" data-h="shuffleup">Shuffle upcoming</button>
+        <button class="btn" data-h="saveq">Save as playlist</button>
+        <button class="btn" data-h="clearup">Clear upcoming</button>
+        <button class="btn danger" data-h="clearq">Clear queue</button>
+      </div>`;
+  } else {
+    const p = getPl(view.id);
+    if (!p) { view = { type:'library' }; renderAll(); return; }
+    h.innerHTML = `<div class="kicker">Playlist</div><h1>${esc(p.name)}</h1><div class="sub" id="headSub"></div>
+      <div class="tools">
+        <button class="btn primary" data-h="plplay">▶ Play</button>
+        <button class="btn" data-h="plshuffle">Shuffle</button>
+        <button class="btn" data-h="plqueue">+ Queue</button>
+        <button class="btn" data-h="plrename">Rename</button>
+        <button class="btn danger" data-h="pldelete">Delete</button>
+      </div>`;
+  }
+}
+
+function rowHTML(id, i, ctx){
+  const m = meta(id);
+  const isCur = ctx === 'queue' ? i === S.current : id === curId();
+  const d = S.durations[id];
+  let ac = '';
+  if (ctx !== 'queue') ac += `<button data-a="next" title="Play this after the current song">Play next</button><button data-a="queue" title="Add to the end of the queue">+ Queue</button>`;
+  ac += `<button data-a="addpl" title="Add to a playlist">+ Playlist</button>`;
+  if (ctx !== 'library') ac += `<button data-a="up" title="Move up">↑</button><button data-a="down" title="Move down">↓</button><button data-a="remove" class="x" title="Remove">✕</button>`;
+  return `<div class="row${isCur?' cur':''}${m.missing?' missing':''}${ctx==='queue'&&S.current>=0&&i<S.current?' past':''}" data-i="${i}" data-id="${esc(id)}"${ctx!=='library'?' draggable="true"':''}>
+    <div class="num"><span>${i+1}</span><button class="rowplay" data-a="play" title="Play">${svg(isCur && !audio.paused ? 'pause' : 'play', 16)}</button></div>
+    <div class="ti"><div class="t">${esc(m.title)}</div><div class="ar">${esc(m.artist)}${m.missing ? `${m.artist?' · ':''}<em>file not found on the USB</em>` : ''}</div></div>
+    <div class="fo" title="${esc(m.folder)}">${esc(m.folder || '—')}</div>
+    <div class="du">${d ? fmt(d) : ''}</div>
+    <div class="ac">${ac}</div></div>`;
+}
+const LHEAD = '<div class="lhead"><div style="text-align:center">#</div><div>Title</div><div class="fo">Folder</div><div style="text-align:right">Time</div><div></div></div>';
+
+function renderList(){
+  const el = $('#list'), sub = $('#headSub');
+  const top = el.scrollTop;
+  if (view.type === 'library') {
+    listIds = libraryIds();
+    if (sub) sub.textContent = library.length ? (listIds.length === library.length ? plural(library.length,'song') + ' on this USB' : `Showing ${listIds.length} of ${library.length} songs`) : '';
+    if (!library.length) el.innerHTML = `<div class="emptybox"><h3>No music found on this USB</h3>Copy MP3, M4A, FLAC, WAV, OGG or OPUS files anywhere onto the stick (any folder), then press <b>Rescan USB for music</b>.</div>`;
+    else if (!listIds.length) el.innerHTML = `<div class="emptybox"><h3>No matches</h3>Try a different search or folder.</div>`;
+    else el.innerHTML = LHEAD + listIds.map((id, i) => rowHTML(id, i, 'library')).join('');
+  } else if (view.type === 'queue') {
+    listIds = S.queue;
+    const up = curId() ? S.queue.length - S.current - 1 : S.queue.length;
+    if (sub) sub.textContent = S.queue.length ? `${plural(S.queue.length,'song')} · ${up} up next` + (S.repeat==='all' ? ' · repeating' : '') : '';
+    if (!S.queue.length) el.innerHTML = `<div class="emptybox"><h3>The queue is empty</h3>Play something from your Library or a playlist, or use <b>+ Queue</b> on any song.</div>`;
+    else el.innerHTML = LHEAD + S.queue.map((id, i) => (i === S.current ? '<div class="sec">Now playing</div>' : '') + (i === S.current + 1 ? '<div class="sec">Up next · drag to reorder</div>' : '') + rowHTML(id, i, 'queue')).join('');
+  } else {
+    const p = getPl(view.id); if (!p) return;
+    listIds = p.tracks;
+    if (sub) sub.textContent = plural(p.tracks.length,'song') + totalTime(p.tracks);
+    el.innerHTML = p.tracks.length ? LHEAD + p.tracks.map((id, i) => rowHTML(id, i, 'playlist')).join('')
+      : `<div class="emptybox"><h3>This playlist is empty</h3>Go to the <b>Library</b> and press <b>+ Playlist</b> on any song (or "+ Playlist" at the top to add everything you're looking at).</div>`;
+  }
+  el.scrollTop = top;
+}
+
+function updatePlayBtn(){
+  $('#playBtn').innerHTML = svg(audio.paused ? 'play' : 'pause', 26);
+  document.querySelectorAll('.row.cur .rowplay').forEach(b => b.innerHTML = svg(audio.paused ? 'play' : 'pause', 16));
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = curId() ? (audio.paused ? 'paused' : 'playing') : 'none';
+}
+function updatePlayer(){
+  const id = curId();
+  if (id) {
+    const m = meta(id);
+    $('#npTitle').textContent = m.title; $('#npTitle').title = id;
+    $('#npArtist').textContent = m.artist || m.folder || 'USB stick';
+    $('#npArt').textContent = (m.title.match(/[A-Za-z0-9]/) || ['♪'])[0].toUpperCase();
+    document.title = `${m.title} · Purple Music`;
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: m.artist, album: m.folder || 'Purple Music' });
+  } else {
+    $('#npTitle').textContent = 'Nothing playing'; $('#npTitle').title = '';
+    $('#npArtist').textContent = library.length ? 'Pick a song to start' : 'Add music to the USB stick';
+    $('#npArt').textContent = '♪'; document.title = 'Purple Music';
+  }
+  updatePlayBtn(); updateRepeat(); updateSeek();
+}
+function updateRepeat(){
+  const b = $('#repeatBtn');
+  b.innerHTML = svg('repeat', 20) + (S.repeat === 'one' ? '<span class="badge">1</span>' : '');
+  b.classList.toggle('on', S.repeat !== 'off');
+  b.title = { off:'Repeat: off', all:'Repeat: whole queue', one:'Repeat: this song' }[S.repeat];
+}
+function paintRange(r){ const max = +r.max || 0; r.style.setProperty('--p', (max ? (+r.value / max * 100) : 0) + '%'); }
+function updateSeek(){
+  const seek = $('#seek');
+  const d = curId() && isFinite(audio.duration) ? audio.duration : 0;
+  seek.max = d; seek.value = d ? audio.currentTime : 0;
+  $('#curTime').textContent = fmt(d ? audio.currentTime : 0); $('#durTime').textContent = fmt(d);
+  paintRange(seek); paintAB();
+}
+function paintAB(){
+  const mk = $('#abMark'), d = isFinite(audio.duration) ? audio.duration : 0;
+  const ab = S.ab && S.ab.id === curId() ? S.ab : null;
+  $('#abA').classList.toggle('on', !!ab); $('#abB').classList.toggle('on', !!(ab && ab.b != null));
+  if (!ab || !d) { mk.style.display = 'none'; return; }
+  const a = ab.a / d * 100, b = (ab.b != null ? ab.b : ab.a) / d * 100;
+  mk.style.display = 'block'; mk.style.left = a + '%'; mk.style.width = Math.max(0.5, b - a) + '%';
+}
+
+/* ------------------------------------------------------------- events -- */
+document.querySelectorAll('#side > .nav').forEach(b => b.onclick = () => go({ type: b.dataset.view }));
+$('#plList').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (b) go({ type:'playlist', id:b.dataset.pl }); });
+$('#newPl').onclick = () => newPlaylistFlow();
+$('#rescanBtn').onclick = rescan;
+$('#helpBtn').onclick = () => modal(`<h3>Keyboard shortcuts</h3><p>
+  <b>Space</b> play / pause<br><b>← / →</b> back / forward 10 seconds<br><b>N</b> skip to next song · <b>P</b> previous<br>
+  <b>↑ / ↓</b> volume · <b>M</b> mute<br><b>A</b> / <b>B</b> loop part of a song · <b>Esc</b> close</p>
+  <p>Drag songs in the Queue or a playlist to reorder them (or use the ↑ ↓ buttons).</p>
+  <p>${SERVER ? 'On this computer everything is saved automatically to the <b>PurpleMusic\\data</b> folder on the USB stick.' : 'On iPad, tap <b>Save to USB</b> after making changes. Next time, open the USB stick and your playlists come back.'}</p>
+  <div class="mbtns"><button class="btn primary" onclick="closeModal()">Got it</button></div>`);
+
+$('#head').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const p = view.type === 'playlist' ? getPl(view.id) : null;
+  ({
+    playall:   () => playList(listIds, 0),
+    shuffle:   () => playShuffled(listIds),
+    queueall:  () => addToQueue(listIds.slice()),
+    plall:     () => pickPlaylist(listIds.slice()),
+    shuffleup: shuffleUpcoming,
+    saveq:     saveQueueAsPlaylist,
+    clearup:   clearUpcoming,
+    clearq:    clearQueue,
+    plplay:    () => p && playList(p.tracks, 0),
+    plshuffle: () => p && playShuffled(p.tracks),
+    plqueue:   () => p && addToQueue(p.tracks.slice()),
+    plrename:  () => p && renamePl(p),
+    pldelete:  () => p && deletePl(p)
+  })[b.dataset.h]?.();
+});
+
+const list = $('#list');
+list.addEventListener('click', e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const btn = e.target.closest('[data-a]');
+  const a = btn ? btn.dataset.a : 'play', i = +row.dataset.i, id = row.dataset.id;
+  const p = view.type === 'playlist' ? getPl(view.id) : null;
+  if (a === 'play') {
+    const isCur = view.type === 'queue' ? i === S.current : id === curId();
+    if (isCur) togglePlay();
+    else if (view.type === 'queue') loadTrack(i, true);
+    else playList(listIds, i);
+  }
+  else if (a === 'next') playNext([id]);
+  else if (a === 'queue') addToQueue([id]);
+  else if (a === 'addpl') pickPlaylist([id]);
+  else if (a === 'up' || a === 'down') { const to = i + (a === 'up' ? -1 : 1); view.type === 'queue' ? moveQueue(i, to) : p && movePl(p, i, to); }
+  else if (a === 'remove') { view.type === 'queue' ? removeFromQueue(i) : p && removeFromPl(p, i); }
+});
+list.addEventListener('dragstart', e => {
+  const row = e.target.closest('.row[draggable]'); if (!row) return;
+  dragFrom = +row.dataset.i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom));
+  row.classList.add('dragging');
+});
+list.addEventListener('dragover', e => {
+  if (dragFrom == null) return;
+  const row = e.target.closest('.row'); if (!row) return;
+  e.preventDefault();
+  list.querySelectorAll('.over').forEach(r => r !== row && r.classList.remove('over'));
+  row.classList.add('over');
+});
+list.addEventListener('drop', e => {
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if (row && dragFrom != null) {
+    const to = +row.dataset.i;
+    if (view.type === 'queue') moveQueue(dragFrom, to);
+    else if (view.type === 'playlist') { const p = getPl(view.id); p && movePl(p, dragFrom, to); }
+  }
+  dragFrom = null;
+});
+list.addEventListener('dragend', () => { dragFrom = null; list.querySelectorAll('.over,.dragging').forEach(r => r.classList.remove('over','dragging')); });
+
+$('#playBtn').onclick = togglePlay;
+$('#nextBtn').onclick = () => next(false);
+$('#prevBtn').onclick = prev;
+$('#back10').onclick = () => seekBy(-10);
+$('#fwd10').onclick = () => seekBy(10);
+$('#shuffleBtn').onclick = shuffleUpcoming;
+$('#repeatBtn').onclick = () => {
+  S.repeat = { off:'all', all:'one', one:'off' }[S.repeat] || 'off';
+  toast({ off:'Repeat off', all:'Repeating the whole queue', one:'Repeating this song' }[S.repeat]);
+  updateRepeat(); save(); if (view.type === 'queue') renderList();
+};
+const seek = $('#seek');
+seek.addEventListener('input', () => { seekingUI = true; $('#curTime').textContent = fmt(+seek.value); paintRange(seek); });
+seek.addEventListener('change', () => { if (curId() && isFinite(audio.duration)) audio.currentTime = +seek.value; seekingUI = false; save('pos'); });
+
+function setAB(which){
+  const id = curId(); if (!id || !isFinite(audio.duration)) { toast('Play a song first'); return; }
+  if (which === 'a') { S.ab = { id, a: audio.currentTime, b: null }; toast(`Loop start set at ${fmt(S.ab.a)} – press B at the end`); }
+  else {
+    if (!S.ab || S.ab.id !== id) { toast('Press A at the start of the part first'); return; }
+    if (audio.currentTime <= S.ab.a + 0.5) { toast('B has to be after A'); return; }
+    S.ab.b = audio.currentTime; audio.currentTime = S.ab.a; toast(`Looping ${fmt(S.ab.a)} – ${fmt(S.ab.b)}`);
+  }
+  paintAB(); save();
+}
+$('#abA').onclick = () => setAB('a');
+$('#abB').onclick = () => setAB('b');
+$('#abClear').onclick = () => { if (S.ab) toast('Loop off'); S.ab = null; paintAB(); save(); };
+
+$('#speed').onchange = e => { S.speed = +e.target.value; audio.playbackRate = S.speed; audio.defaultPlaybackRate = S.speed; save(); };
+const vol = $('#vol');
+function applyVolume(){ audio.volume = S.volume; audio.muted = S.muted; vol.value = S.muted ? 0 : S.volume; paintRange(vol); $('#muteBtn').innerHTML = svg(S.muted || S.volume === 0 ? 'mute' : 'vol', 20); }
+vol.addEventListener('input', () => { S.volume = +vol.value; S.muted = false; applyVolume(); save(); });
+$('#muteBtn').onclick = () => { S.muted = !S.muted; applyVolume(); save(); };
+
+$('#quitBtn').onclick = async () => {
+  if (!await askConfirm('Quit Purple Music?', 'Your playlists, queue and place in the song are saved on the USB stick. After quitting, it is safe to remove the stick.', 'Quit')) return;
+  audio.pause(); await flush(); quitting = true;
+  try { await fetch('/api/quit', { method:'POST' }); } catch {}
+  audio.removeAttribute('src'); audio.load();
+  document.body.innerHTML = '<div style="height:100vh;display:grid;place-items:center;text-align:center;padding:20px"><div><h2 style="margin:0 0 8px">Purple Music has closed</h2><p style="color:#a395c3">Everything is saved on the USB stick. It\'s safe to remove it now – you can close this window.</p></div></div>';
+  setTimeout(() => window.close(), 400);
+};
+
+document.addEventListener('keydown', e => {
+  if (!$('#modalBack').hidden) { if (e.key === 'Escape') closeModal(); return; }
+  const t = e.target;
+  if (t.matches('input:not([type=range]), select, textarea')) { if (e.key === 'Escape') t.blur(); return; }
+  if (t.matches('input[type=range]') && e.key.startsWith('Arrow')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  switch (e.key) {
+    case ' ': e.preventDefault(); togglePlay(); break;
+    case 'ArrowRight': e.preventDefault(); seekBy(10); break;
+    case 'ArrowLeft': e.preventDefault(); seekBy(-10); break;
+    case 'ArrowUp': e.preventDefault(); S.volume = Math.min(1, +(S.volume + 0.05).toFixed(2)); S.muted = false; applyVolume(); save(); break;
+    case 'ArrowDown': e.preventDefault(); S.volume = Math.max(0, +(S.volume - 0.05).toFixed(2)); applyVolume(); save(); break;
+    case 'n': case 'N': next(false); break;
+    case 'p': case 'P': prev(); break;
+    case 'm': case 'M': S.muted = !S.muted; applyVolume(); save(); break;
+    case 'a': case 'A': setAB('a'); break;
+    case 'b': case 'B': setAB('b'); break;
+    case '/': e.preventDefault(); if (view.type !== 'library') go({ type:'library' }); $('#search')?.focus(); break;
+  }
+});
+
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession;
+  const h = (n, f) => { try { ms.setActionHandler(n, f); } catch {} };
+  h('play', () => togglePlay()); h('pause', () => audio.pause());
+  h('nexttrack', () => next(false)); h('previoustrack', prev);
+  h('seekbackward', () => seekBy(-10)); h('seekforward', () => seekBy(10));
+  h('seekto', d => { if (isFinite(audio.duration)) audio.currentTime = d.seekTime; });
+}
+
+/* --------------------------------------------------------------- init -- */
+function applyState(st){
+  S = Object.assign(DEFAULT(), st && typeof st === 'object' && !Array.isArray(st) ? st : {});
+  if (!Array.isArray(S.playlists)) S.playlists = [];
+  S.playlists = S.playlists.filter(p => p && p.id).map(p => Object.assign(p, { name: String(p.name || 'Playlist'), tracks: Array.isArray(p.tracks) ? p.tracks : [] }));
+  if (!Array.isArray(S.queue)) S.queue = [];
+  if (!S.durations || typeof S.durations !== 'object') S.durations = {};
+  if (!['off','all','one'].includes(S.repeat)) S.repeat = 'off';
+  S.speed = [0.5,0.75,1,1.25,1.5,2].includes(+S.speed) ? +S.speed : 1;
+  S.volume = Math.min(1, Math.max(0, isFinite(+S.volume) ? +S.volume : 0.8));
+  if (!Number.isInteger(S.current)) S.current = -1;
+}
+function startPlayback(){
+  applyVolume();
+  $('#speed').value = String(S.speed);
+  if (S.current >= 0 && S.current < S.queue.length) loadTrack(S.current, false, S.position || 0, true);
+  else S.current = -1;
+  renderAll(); updatePlayer();
+}
+async function init(){
+  $('#shuffleBtn').innerHTML = svg('shuffle', 20);
+  $('#prevBtn').innerHTML = svg('prev', 22);
+  $('#nextBtn').innerHTML = svg('next', 22);
+  // iPads don't let web pages change the volume (use the side buttons), so hide that slider there.
+  try { audio.volume = 0.5; if (audio.volume !== 0.5) $('#vol').style.display = 'none'; } catch {}
+  if (!SERVER) { setupFolderMode(); return; }
+  try {
+    const [lib, st, info] = await Promise.all([api('/api/library'), api('/api/state'), api('/api/info')]);
+    applyState(st);
+    setLibrary(lib);
+    $('#driveInfo').textContent = info.label ? `${info.label} (${info.root.replace(/\\$/,'')})` : `Music from ${info.root}`;
+    $('#driveInfo').title = 'Saving to ' + info.data;
+  } catch (e) { console.error(e); showOffline(); return; }
+  startPlayback();
+  setStatus('Saved to USB', 'ok');
+  ping(); setInterval(ping, 20000);
+}
+function setupFolderMode(){
+  document.body.classList.add('folder-mode');
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  applyVolume(); renderAll(); updatePlayer();
+  $('#welcome').hidden = false;
+  setStatus('Open your USB stick to start');
+  $('#pickInput').addEventListener('change', async e => {
+    const btns = document.querySelectorAll('[data-open]');
+    btns.forEach(b => { b.disabled = true; b.dataset.label = b.textContent; b.textContent = 'Reading the USB…'; });
+    try { await loadFromFiles(e.target.files); }
+    catch (err) { console.error(err); toast('Could not read the USB stick: ' + err.message); }
+    finally { e.target.value = ''; btns.forEach(b => { b.disabled = false; b.textContent = b.dataset.label; }); }
+  });
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = pickFolder);
+  $('#saveBtn').onclick = saveFlow;
+  $('#saveFab').onclick = saveFlow;
+}
+init();
+</script>
+</body>
+</html>
